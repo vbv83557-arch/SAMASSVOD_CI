@@ -159,7 +159,7 @@ export default {
         },
         body: JSON.stringify({
           ref: "main",
-          inputs: { source_ref: sourceSha },
+          inputs: { source_ref: sourceSha, source_branch: branch },
         }),
       });
     } catch {

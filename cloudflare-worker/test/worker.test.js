@@ -114,6 +114,7 @@ test("dispatches exact SHA once and records delivery id", async () => {
     const dispatch = JSON.parse(calls[0].init.body);
     assert.equal(dispatch.ref, "main");
     assert.equal(dispatch.inputs.source_ref, sha);
+    assert.equal(dispatch.inputs.source_branch, "ai/ali/test");
 
     const duplicate = await worker.fetch(
       await signedRequest(),
