@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: samavod-private-source-android-ci
+  group: samavod-private-source-android-ci-${{ inputs.source_ref }}
   cancel-in-progress: false
 
 jobs:
