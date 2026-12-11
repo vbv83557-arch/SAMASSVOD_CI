@@ -1,5 +1,8 @@
 name: Private Source Android CI
 
+run-name: >-
+  ${{ github.event_name == 'schedule' && 'SAMASSVOD · scheduled branch scan' || format('SAMASSVOD · {0} · {1}', inputs.source_branch || 'manual', inputs.source_ref || 'unspecified-ref') }}
+
 "on":
   schedule:
     - cron: "*/10 * * * *"
@@ -9,6 +12,11 @@ name: Private Source Android CI
         description: "Branch, tag, or exact commit SHA in vbv83557-arch/SAMASSVOD"
         required: true
         default: main
+        type: string
+      source_branch:
+        description: "Human-readable source branch for the Actions run title (normally supplied by the webhook relay)"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -118,7 +126,7 @@ jobs:
           key: samavod-branch-state-${{ github.run_id }}
 
   android:
-    name: Android checks — ${{ matrix.source.source_branch }}
+    name: Android — ${{ matrix.source.source_branch }}
     needs: discover
     if: needs.discover.outputs.has_changes == 'true'
     runs-on: ubuntu-24.04
