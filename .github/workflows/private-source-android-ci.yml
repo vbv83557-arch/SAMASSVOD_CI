@@ -1,8 +1,6 @@
 name: Private Source Android CI
 
 "on":
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
