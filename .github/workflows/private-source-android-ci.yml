@@ -16,8 +16,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
-    env:
-      GRADLE_USER_HOME: ${{ runner.temp }}/samavod-gradle-home
 
     steps:
       - name: Checkout private SAMASSVOD main
@@ -36,6 +34,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+
+      - name: Configure ephemeral Gradle home
+        run: echo "GRADLE_USER_HOME=$RUNNER_TEMP/samavod-gradle-home" >> "$GITHUB_ENV"
 
       - name: Install Android platform and build tools
         run: |
