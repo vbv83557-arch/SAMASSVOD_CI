@@ -1,0 +1,38 @@
+name: Cloudflare Relay Tests
+
+on:
+  pull_request:
+    paths:
+      - "cloudflare-worker/**"
+      - ".github/workflows/cloudflare-relay-tests.yml"
+  push:
+    branches:
+      - "ai/salem/webhook-ci-relay-2026-12-11"
+    paths:
+      - "cloudflare-worker/**"
+      - ".github/workflows/cloudflare-relay-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-relay-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-tests:
+    name: Worker unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: cloudflare-worker
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Verify Node runtime
+        run: |
+          node --version
+          npm --version
+      - name: Run relay unit tests
+        run: npm test
