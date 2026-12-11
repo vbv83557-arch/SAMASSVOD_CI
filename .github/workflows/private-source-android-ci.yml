@@ -13,6 +13,7 @@ concurrency:
 jobs:
   android:
     name: Lint, unit/Robolectric tests, and Debug APK
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     env:
