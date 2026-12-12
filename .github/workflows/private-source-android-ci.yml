@@ -1,7 +1,7 @@
 name: Private Source Android CI
 
 run-name: >-
-  ${{ github.event_name == 'schedule' && 'SAMASSVOD · scheduled branch scan' || format('SAMASSVOD · {0} · {1}', inputs.source_branch || 'manual', inputs.source_ref || 'unspecified-ref') }}
+  ${{ github.event_name == 'schedule' && 'SAMASSVOD · scheduled branch scan' || github.event_name == 'repository_dispatch' && format('SAMASSVOD · {0} · {1}', github.event.client_payload.source_branch || 'dispatch', github.event.client_payload.source_sha || 'missing-sha') || format('SAMASSVOD · {0} · {1}', inputs.source_branch || 'manual', inputs.source_ref || 'unspecified-ref') }}
 
 "on":
   schedule:
@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: samavod-public-ci-${{ github.event_name == 'schedule' && 'team-branch-poller' || inputs.source_ref }}
+  group: samavod-public-ci-${{ github.event_name == 'schedule' && 'team-branch-poller' || github.event_name == 'repository_dispatch' && github.event.client_payload.source_branch || inputs.source_ref }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
