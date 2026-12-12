@@ -1,11 +1,13 @@
 name: Private Source Android CI
 
 run-name: >-
-  ${{ github.event_name == 'schedule' && 'SAMASSVOD · scheduled branch scan' || format('SAMASSVOD · {0} · {1}', inputs.source_branch || 'manual', inputs.source_ref || 'unspecified-ref') }}
+  ${{ github.event_name == 'schedule' && 'SAMASSVOD · scheduled branch scan' || github.event_name == 'repository_dispatch' && format('SAMASSVOD · {0} · {1}', github.event.client_payload.source_branch || 'dispatch', github.event.client_payload.source_sha || 'missing-sha') || format('SAMASSVOD · {0} · {1}', inputs.source_branch || 'manual', inputs.source_ref || 'unspecified-ref') }}
 
 "on":
   schedule:
     - cron: "*/10 * * * *"
+  repository_dispatch:
+    types: [samassvod_source_updated]
   workflow_dispatch:
     inputs:
       source_ref:
@@ -23,8 +25,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: samavod-public-ci-${{ github.event_name == 'schedule' && 'team-branch-poller' || inputs.source_ref }}
-  cancel-in-progress: false
+  group: samavod-public-ci-${{ github.event_name == 'schedule' && 'team-branch-poller' || github.event_name == 'repository_dispatch' && github.event.client_payload.source_branch || inputs.source_ref }}
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
   discover:
@@ -51,6 +53,8 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           MANUAL_SOURCE_REF: ${{ inputs.source_ref }}
+          DISPATCH_SOURCE_SHA: ${{ github.event.client_payload.source_sha }}
+          DISPATCH_SOURCE_BRANCH: ${{ github.event.client_payload.source_branch }}
           SAMASSVOD_READ_TOKEN: ${{ secrets.SAMASSVOD_READ_TOKEN }}
         run: |
           set -euo pipefail
@@ -65,6 +69,19 @@ jobs:
             echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
             echo "has_changes=true" >> "$GITHUB_OUTPUT"
             echo "Manual source_ref requested: $MANUAL_SOURCE_REF"
+            exit 0
+          fi
+
+          if [[ "$EVENT_NAME" == "repository_dispatch" ]]; then
+            if [[ ! "$DISPATCH_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::repository_dispatch must include a full 40-character source_sha."
+              exit 1
+            fi
+            source_branch="${DISPATCH_SOURCE_BRANCH:-dispatch}"
+            matrix="$(jq -cn --arg ref "$DISPATCH_SOURCE_SHA" --arg branch "$source_branch" '[{source_branch:$branch,source_ref:$ref}]')"
+            echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+            echo "Dispatched exact source revision: $DISPATCH_SOURCE_SHA ($source_branch)"
             exit 0
           fi
 
