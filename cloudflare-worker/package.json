@@ -1,8 +1,0 @@
-{
-  "name": "samassvod-ci-webhook-relay",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test"
-  }
-}
