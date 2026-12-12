@@ -133,7 +133,7 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 3
       matrix:
         source: ${{ fromJSON(needs.discover.outputs.matrix) }}
 
@@ -180,7 +180,6 @@ jobs:
         uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
         with:
           gradle-version: '9.9.3'
-          cache-disabled: true
           dependency-graph: disabled
 
       - name: Install Android platform and build tools
